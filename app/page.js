@@ -111,7 +111,7 @@ export default function Home() {
     <main className="min-h-screen overflow-hidden bg-white text-brand">
 
       {/* NAVIGATION */}
-      <header className="absolute left-0 top-0 z-50 w-full border-b border-white/10">
+      <header className="relative z-50 w-full border-b border-white/10 bg-[#193B55]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
 
           <Link href="/" className="flex items-center gap-2">
@@ -177,7 +177,7 @@ export default function Home() {
 
         {/* MOBILE NAVIGATION */}
         {menuOpen && (
-          <div className="border-t border-white/10 bg-brand px-6 py-6 md:hidden">
+          <div className="border-t border-white/10 bg-[#193B55] px-6 py-6 md:hidden">
             <nav className="flex flex-col gap-5">
               {[
                 ["Home", "#home"],
@@ -221,12 +221,12 @@ export default function Home() {
       {/* HERO SECTION */}
       <section
         id="home"
-        className="relative overflow-hidden bg-gradient-to-br from-brand via-[#14243D] to-[#07101F] pt-36 text-white lg:pt-44"
+        className="relative overflow-hidden bg-gradient-to-br from-[#193B55] via-[#24536A] to-[#17364F] pt-0 text-white"
       >
         {/* BACKGROUND DECORATION */}
         <div className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-accent/10 blur-[100px]" />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 pb-24 pt-10 lg:grid-cols-2 lg:px-10 lg:pb-32">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 pb-24 pt-12 lg:grid-cols-2 lg:px-10 lg:pb-32 lg:pt-16">
 
           {/* HERO TEXT */}
           <div>

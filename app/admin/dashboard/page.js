@@ -3,7 +3,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+
 import {
+  Menu,
+  X,
   Users,
   UserCheck,
   LogOut,
@@ -25,9 +28,7 @@ import {
 
 import { getCurrentUser, getUsers, logoutUser } from "@/utils/auth";
 import { getAllInvestments } from "@/utils/investments";
-import {
-  getUnreadNotificationCount,
-} from "@/utils/notifications";
+import { getUnreadNotificationCount } from "@/utils/notifications";
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -38,6 +39,7 @@ export default function AdminDashboard() {
   const [transactions, setTransactions] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const loadDashboardData = () => {
     const registeredUsers = getUsers();
@@ -168,8 +170,9 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
 
-      {/* Sidebar */}
+      {/* DESKTOP SIDEBAR */}
       <aside className="fixed left-0 top-0 hidden h-screen w-64 bg-slate-950 p-6 text-white md:block">
+
         <h1 className="text-2xl font-bold">
           Wealth<span className="text-emerald-400">Point</span>
         </h1>
@@ -179,6 +182,7 @@ export default function AdminDashboard() {
         </p>
 
         <nav className="mt-12 space-y-4">
+
           <div className="flex items-center gap-3 rounded-lg bg-slate-800 px-4 py-3">
             <LayoutDashboard size={20} />
             Dashboard
@@ -236,6 +240,7 @@ export default function AdminDashboard() {
             <History size={20} />
             Transaction Logs
           </button>
+
         </nav>
 
         <button
@@ -245,13 +250,141 @@ export default function AdminDashboard() {
           <LogOut size={20} />
           Logout
         </button>
+
       </aside>
 
-      {/* Main Content */}
+      {/* MOBILE SIDEBAR */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+
+          {/* DARK OVERLAY */}
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileMenuOpen(false)}
+            className="absolute inset-0 bg-black/60"
+          />
+
+          {/* SLIDE-OUT MENU */}
+          <aside className="absolute left-0 top-0 flex h-full w-80 max-w-[85%] flex-col bg-slate-950 p-6 text-white shadow-2xl">
+
+            <div className="flex items-center justify-between">
+
+              <h1 className="text-2xl font-bold">
+                Wealth<span className="text-emerald-400">Point</span>
+              </h1>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close menu"
+                className="rounded-lg p-2 text-gray-300 transition hover:bg-slate-800 hover:text-white"
+              >
+                <X size={24} />
+              </button>
+
+            </div>
+
+            <p className="mt-2 text-sm text-gray-400">
+              Admin Panel
+            </p>
+
+            <nav className="mt-10 flex-1 space-y-3">
+
+              <div className="flex items-center gap-3 rounded-lg bg-slate-800 px-4 py-3">
+                <LayoutDashboard size={20} />
+                Dashboard
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  router.push("/dashboard?preview=true");
+                }}
+                className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-gray-300 transition hover:bg-slate-800 hover:text-white"
+              >
+                <Users size={20} />
+                Switch to User Dashboard
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  router.push("/admin/notifications");
+                }}
+                className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-gray-300 transition hover:bg-slate-800 hover:text-white"
+              >
+                <span className="flex items-center gap-3">
+                  <Bell size={20} />
+                  Notifications
+                </span>
+
+                {unreadCount > 0 && (
+                  <span className="rounded-full bg-red-500 px-2 py-1 text-xs font-bold text-white">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  router.push("/admin/investments");
+                }}
+                className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-gray-300 transition hover:bg-slate-800 hover:text-white"
+              >
+                <TrendingUp size={20} />
+                Investments
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  router.push("/admin/users");
+                }}
+                className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-gray-300 transition hover:bg-slate-800 hover:text-white"
+              >
+                <UsersRound size={20} />
+                User Management
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  router.push("/admin/transactions");
+                }}
+                className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-gray-300 transition hover:bg-slate-800 hover:text-white"
+              >
+                <History size={20} />
+                Transaction Logs
+              </button>
+
+            </nav>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex items-center gap-3 rounded-lg px-4 py-3 text-gray-300 transition hover:bg-slate-800 hover:text-white"
+            >
+              <LogOut size={20} />
+              Logout
+            </button>
+
+          </aside>
+        </div>
+      )}
+
+      {/* MAIN CONTENT */}
       <main className="p-5 md:ml-64 md:p-10">
 
-        {/* Header */}
+        {/* HEADER */}
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+
           <div>
             <p className="text-sm font-semibold text-emerald-600">
               WealthPoint Administration
@@ -269,7 +402,18 @@ export default function AdminDashboard() {
 
           <div className="flex flex-wrap items-center gap-3">
 
-            {/* Notification Bell */}
+            {/* MOBILE MENU BUTTON */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              className="flex h-12 w-12 items-center justify-center rounded-xl border border-gray-200 bg-white text-slate-700 shadow-sm transition hover:bg-gray-100 md:hidden"
+            >
+              <Menu size={23} />
+            </button>
+
+            {/* NOTIFICATION BELL */}
             <button
               type="button"
               onClick={() => router.push("/admin/notifications")}
@@ -285,6 +429,7 @@ export default function AdminDashboard() {
               )}
             </button>
 
+            {/* REFRESH BUTTON */}
             <button
               onClick={loadDashboardData}
               className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 font-semibold text-slate-700 hover:bg-gray-100"
@@ -293,6 +438,7 @@ export default function AdminDashboard() {
               Refresh
             </button>
 
+            {/* MOBILE LOGOUT */}
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-white hover:bg-slate-700 md:hidden"
@@ -300,17 +446,20 @@ export default function AdminDashboard() {
               <LogOut size={18} />
               Logout
             </button>
+
           </div>
         </div>
 
-        {/* User and Financial Summary */}
+        {/* USER AND FINANCIAL SUMMARY */}
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
 
           <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Registered Users</p>
-                <h3 className="mt-3 text-3xl font-bold text-slate-900">{users.length}</h3>
+                <h3 className="mt-3 text-3xl font-bold text-slate-900">
+                  {users.length}
+                </h3>
               </div>
               <div className="rounded-xl bg-emerald-100 p-4 text-emerald-600">
                 <Users size={27} />
@@ -322,7 +471,9 @@ export default function AdminDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Deposits</p>
-                <h3 className="mt-3 text-xl font-bold text-slate-900">{formatCurrency(totalDeposits)}</h3>
+                <h3 className="mt-3 text-xl font-bold text-slate-900">
+                  {formatCurrency(totalDeposits)}
+                </h3>
               </div>
               <div className="rounded-xl bg-blue-100 p-4 text-blue-600">
                 <ArrowDownCircle size={27} />
@@ -334,7 +485,9 @@ export default function AdminDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Withdrawals</p>
-                <h3 className="mt-3 text-xl font-bold text-slate-900">{formatCurrency(totalWithdrawals)}</h3>
+                <h3 className="mt-3 text-xl font-bold text-slate-900">
+                  {formatCurrency(totalWithdrawals)}
+                </h3>
               </div>
               <div className="rounded-xl bg-orange-100 p-4 text-orange-600">
                 <ArrowUpCircle size={27} />
@@ -346,7 +499,9 @@ export default function AdminDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Amount Invested</p>
-                <h3 className="mt-3 text-xl font-bold text-slate-900">{formatCurrency(totalInvested)}</h3>
+                <h3 className="mt-3 text-xl font-bold text-slate-900">
+                  {formatCurrency(totalInvested)}
+                </h3>
               </div>
               <div className="rounded-xl bg-purple-100 p-4 text-purple-600">
                 <Wallet size={27} />
@@ -358,7 +513,9 @@ export default function AdminDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Total Investments</p>
-                <h3 className="mt-3 text-3xl font-bold text-slate-900">{investments.length}</h3>
+                <h3 className="mt-3 text-3xl font-bold text-slate-900">
+                  {investments.length}
+                </h3>
               </div>
               <div className="rounded-xl bg-indigo-100 p-4 text-indigo-600">
                 <BriefcaseBusiness size={27} />
@@ -382,11 +539,16 @@ export default function AdminDashboard() {
 
         </div>
 
-        {/* Investment Status Analytics */}
+        {/* INVESTMENT STATUS ANALYTICS */}
         <section className="mt-10 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+
           <div className="mb-7">
-            <h3 className="text-xl font-bold text-slate-900">Investment Status Overview</h3>
-            <p className="mt-1 text-sm text-gray-500">Monitor the status of all investment records.</p>
+            <h3 className="text-xl font-bold text-slate-900">
+              Investment Status Overview
+            </h3>
+            <p className="mt-1 text-sm text-gray-500">
+              Monitor the status of all investment records.
+            </p>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-3">
@@ -396,8 +558,12 @@ export default function AdminDashboard() {
                 <TrendingUp size={22} />
                 <span className="font-semibold">Active</span>
               </div>
-              <h3 className="mt-4 text-3xl font-bold text-emerald-800">{activeInvestments}</h3>
-              <p className="mt-1 text-sm text-emerald-700">Active investments</p>
+              <h3 className="mt-4 text-3xl font-bold text-emerald-800">
+                {activeInvestments}
+              </h3>
+              <p className="mt-1 text-sm text-emerald-700">
+                Active investments
+              </p>
             </div>
 
             <div className="rounded-xl bg-blue-50 p-5">
@@ -405,8 +571,12 @@ export default function AdminDashboard() {
                 <CheckCircle size={22} />
                 <span className="font-semibold">Completed</span>
               </div>
-              <h3 className="mt-4 text-3xl font-bold text-blue-800">{completedInvestments}</h3>
-              <p className="mt-1 text-sm text-blue-700">Completed investments</p>
+              <h3 className="mt-4 text-3xl font-bold text-blue-800">
+                {completedInvestments}
+              </h3>
+              <p className="mt-1 text-sm text-blue-700">
+                Completed investments
+              </p>
             </div>
 
             <div className="rounded-xl bg-red-50 p-5">
@@ -414,19 +584,34 @@ export default function AdminDashboard() {
                 <XCircle size={22} />
                 <span className="font-semibold">Cancelled</span>
               </div>
-              <h3 className="mt-4 text-3xl font-bold text-red-800">{cancelledInvestments}</h3>
-              <p className="mt-1 text-sm text-red-700">Cancelled investments</p>
+              <h3 className="mt-4 text-3xl font-bold text-red-800">
+                {cancelledInvestments}
+              </h3>
+              <p className="mt-1 text-sm text-red-700">
+                Cancelled investments
+              </p>
             </div>
 
           </div>
 
           <div className="mt-8">
-            <p className="mb-3 text-sm font-semibold text-slate-700">Investment Distribution</p>
+            <p className="mb-3 text-sm font-semibold text-slate-700">
+              Investment Distribution
+            </p>
 
             <div className="flex h-4 w-full overflow-hidden rounded-full bg-gray-100">
-              <div className="bg-emerald-500 transition-all" style={{ width: `${activePercentage}%` }} />
-              <div className="bg-blue-500 transition-all" style={{ width: `${completedPercentage}%` }} />
-              <div className="bg-red-500 transition-all" style={{ width: `${cancelledPercentage}%` }} />
+              <div
+                className="bg-emerald-500 transition-all"
+                style={{ width: `${activePercentage}%` }}
+              />
+              <div
+                className="bg-blue-500 transition-all"
+                style={{ width: `${completedPercentage}%` }}
+              />
+              <div
+                className="bg-red-500 transition-all"
+                style={{ width: `${cancelledPercentage}%` }}
+              />
             </div>
 
             <div className="mt-3 flex flex-wrap gap-5 text-xs text-gray-500">
@@ -435,14 +620,20 @@ export default function AdminDashboard() {
               <span>● Cancelled</span>
             </div>
           </div>
+
         </section>
 
-        {/* Recent Transactions */}
+        {/* RECENT TRANSACTIONS */}
         <section className="mt-10 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-6">
             <div>
-              <h3 className="text-xl font-bold text-slate-900">Recent Transactions</h3>
-              <p className="mt-1 text-sm text-gray-500">The latest five wallet transactions.</p>
+              <h3 className="text-xl font-bold text-slate-900">
+                Recent Transactions
+              </h3>
+              <p className="mt-1 text-sm text-gray-500">
+                The latest five wallet transactions.
+              </p>
             </div>
 
             <button
@@ -460,6 +651,7 @@ export default function AdminDashboard() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[650px] text-left">
+
                 <thead className="bg-gray-50 text-sm text-gray-500">
                   <tr>
                     <th className="px-6 py-4 font-medium">User</th>
@@ -472,19 +664,26 @@ export default function AdminDashboard() {
                 <tbody className="divide-y divide-gray-100">
                   {recentTransactions.map((transaction) => (
                     <tr key={transaction.id}>
+
                       <td className="px-6 py-5">
-                        <p className="font-semibold text-slate-800">{transaction.userName}</p>
-                        <p className="text-xs text-gray-500">{transaction.userEmail}</p>
+                        <p className="font-semibold text-slate-800">
+                          {transaction.userName}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {transaction.userEmail}
+                        </p>
                       </td>
 
                       <td className="px-6 py-5">
-                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          transaction.type === "deposit"
-                            ? "bg-emerald-100 text-emerald-700"
-                            : transaction.type === "withdrawal"
-                              ? "bg-orange-100 text-orange-700"
-                              : "bg-blue-100 text-blue-700"
-                        }`}>
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                            transaction.type === "deposit"
+                              ? "bg-emerald-100 text-emerald-700"
+                              : transaction.type === "withdrawal"
+                                ? "bg-orange-100 text-orange-700"
+                                : "bg-blue-100 text-blue-700"
+                          }`}
+                        >
                           {transaction.type.replace("_", " ")}
                         </span>
                       </td>
@@ -496,18 +695,24 @@ export default function AdminDashboard() {
                       <td className="px-6 py-5 text-sm text-gray-500">
                         {formatDate(transaction.date)}
                       </td>
+
                     </tr>
                   ))}
                 </tbody>
+
               </table>
             </div>
           )}
+
         </section>
 
-        {/* Registered Users Table */}
+        {/* REGISTERED USERS */}
         <section className="mt-10 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+
           <div className="border-b border-gray-100 p-6">
-            <h3 className="text-xl font-bold text-slate-900">Registered Users</h3>
+            <h3 className="text-xl font-bold text-slate-900">
+              Registered Users
+            </h3>
             <p className="mt-1 text-sm text-gray-500">
               View the people who have created WealthPoint accounts.
             </p>
@@ -516,7 +721,9 @@ export default function AdminDashboard() {
           {users.length === 0 ? (
             <div className="p-12 text-center">
               <Users className="mx-auto mb-4 text-gray-300" size={45} />
-              <h4 className="font-semibold text-slate-800">No registered users yet</h4>
+              <h4 className="font-semibold text-slate-800">
+                No registered users yet
+              </h4>
               <p className="mt-2 text-sm text-gray-500">
                 New users will appear here after registration.
               </p>
@@ -524,6 +731,7 @@ export default function AdminDashboard() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[650px] text-left">
+
                 <thead className="bg-gray-50 text-sm text-gray-500">
                   <tr>
                     <th className="px-6 py-4 font-medium">User</th>
@@ -536,12 +744,15 @@ export default function AdminDashboard() {
                 <tbody className="divide-y divide-gray-100">
                   {users.map((user) => (
                     <tr key={user.id} className="hover:bg-gray-50">
+
                       <td className="whitespace-nowrap px-6 py-5">
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-700">
                             {user.name?.charAt(0).toUpperCase()}
                           </div>
-                          <span className="font-medium text-slate-800">{user.name}</span>
+                          <span className="font-medium text-slate-800">
+                            {user.name}
+                          </span>
                         </div>
                       </td>
 
@@ -572,14 +783,18 @@ export default function AdminDashboard() {
                           View Details
                         </button>
                       </td>
+
                     </tr>
                   ))}
                 </tbody>
+
               </table>
             </div>
           )}
+
         </section>
 
+        {/* FOOTER */}
         <p className="mt-8 text-center text-xs leading-6 text-gray-400">
           © 2026 WealthPoint. Admin Dashboard.
           Analytics are based on browser localStorage demo records.
